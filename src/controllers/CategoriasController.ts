@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { Categorias } from "../entities/Categorias";
 import { AppDataSource } from "../data-source";
+import { CategoriaMapper } from "../mappers/CategoriasMapper";
 
 class CategoriaController {
   // Métodos del controlador para manejar categorías
@@ -21,7 +22,9 @@ class CategoriaController {
       }
 
       //enviar la lista de categorías como respuesta
-      return res.status(200).json(listaCategorias);
+      return res
+        .status(200)
+        .json(CategoriaMapper.toResponseDtoList(listaCategorias));
 
       //manejo de errores
     } catch (error) {
@@ -36,11 +39,6 @@ class CategoriaController {
       //DESTRUCTURIZAR EL ID DE LOS PARÁMETROS
       const { id } = req.params;
 
-      //validar que el id sea un número
-      if (!id || isNaN(Number(id))) {
-        return res.status(400).json({ message: "ID de categoría inválido" });
-      }
-
       //acceder al repositorio de categorías
       const repo = AppDataSource.getRepository(Categorias);
       //buscar la categoría por id y estado activo
@@ -50,8 +48,9 @@ class CategoriaController {
       if (!categoria) {
         return res.status(404).json({ message: "Categoría no encontrada" });
       }
+
       //enviar la categoría como respuesta
-      return res.status(200).json(categoria);
+      return res.status(200).json(CategoriaMapper.toResponseDto(categoria));
     } catch (error) {
       return res.status(500).json({ message: "Error al obtener la categoría" });
     }
@@ -62,11 +61,6 @@ class CategoriaController {
       //obtener los datos del cuerpo de la solicitud
       //destructurizar nombre y descripción
       const { nombre, descripcion } = req.body;
-
-      //validar el nombre
-      if (!nombre || nombre.trim().length === 0) {
-        return res.status(400).json({ message: "El nombre es obligatorio" });
-      }
 
       //reglas de negocio: el nombre debe ser único
       const repo = AppDataSource.getRepository(Categorias);
@@ -88,7 +82,10 @@ class CategoriaController {
       });
       //guardar la nueva categoría en la base de datos
       await repo.save(nuevaCategoria);
-      return res.status(201).json(nuevaCategoria);
+
+      return res
+        .status(201)
+        .json(CategoriaMapper.toResponseDto(nuevaCategoria));
     } catch (error) {
       return res.status(500).json({ message: "Error al crear la categoría" });
     }
@@ -100,16 +97,6 @@ class CategoriaController {
       const { id } = req.params;
       const { nombre, descripcion } = req.body;
 
-      //VALIDACIONES DATOS ENTRADA
-      //validar que el id sea un número
-      if (!id || isNaN(Number(id))) {
-        return res.status(400).json({ message: "ID de categoría inválido" });
-      }
-
-      //validar el nombre
-      if (!nombre || nombre.trim().length === 0) {
-        return res.status(400).json({ message: "El nombre es obligatorio" });
-      }
       //ACCEDER AL REPOSITORIO DE CATEGORÍAS
       const repo = AppDataSource.getRepository(Categorias);
       const categoria = await repo.findOneBy({ id: Number(id) });
@@ -138,7 +125,7 @@ class CategoriaController {
       await repo.save(categoria);
 
       //ENVIAR LA CATEGORÍA ACTUALIZADA COMO RESPUESTA
-      return res.status(200).json(categoria);
+      return res.status(200).json(CategoriaMapper.toResponseDto(categoria));
     } catch (error) {
       return res
         .status(500)
@@ -151,10 +138,6 @@ class CategoriaController {
       //DESTRUCTURIZAR EL ID DE LOS PARÁMETROS
       const { id } = req.params;
 
-      //VALIDAR QUE EL ID SEA UN NÚMERO
-      if (!id || isNaN(Number(id))) {
-        return res.status(400).json({ message: "ID de categoría inválido" });
-      }
       //ACCEDER AL REPOSITORIO DE CATEGORÍAS
       const repo = AppDataSource.getRepository(Categorias);
       const categoria = await repo.findOneBy({ id: Number(id) });
