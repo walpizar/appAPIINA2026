@@ -12,5 +12,5 @@ export const AppDataSource = new DataSource({
   database: "miappdb", // crea esta DB
   synchronize: false, // solo desarrollo
   logging: false,
-  entities: [Categorias],
+  entities: [Usuario, Categorias],
 });
