@@ -9,6 +9,8 @@ const ROUTES = Router();
 ROUTES.get("/", CategoriaController.getAllCategorias);
 ROUTES.get(
   "/:id",
+  //checkJWT,
+  //cjeckRole(["ADMIN", "USER"]),
   validateRequest({ params: IdParamDto }),
   CategoriaController.getCategoriaById,
 );

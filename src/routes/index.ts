@@ -1,6 +1,6 @@
 import { Router } from "express";
 import categorias from "./categorias";
-import auth from "./Auth";
+import auth from "./auth";
 import usuarios from "./usuario";
 
 const ROUTES = Router();

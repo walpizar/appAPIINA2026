@@ -1,11 +1,5 @@
-import {
-  IsEmail,
-  IsNotEmpty,
-  MaxLength,
-  Min,
-  MinLength,
-} from "class-validator";
 import { Column, Entity, PrimaryColumn, PrimaryGeneratedColumn } from "typeorm";
+import * as bcrypt from "bcryptjs";
 
 @Entity({ name: "tbUsuarios" })
 export class Usuario {
@@ -13,28 +7,30 @@ export class Usuario {
   id: number;
 
   @Column({ length: 100, nullable: false, unique: true })
-  @MinLength(6, {
-    message: "El nombre de usuario debe tener al menos 6 caracteres",
-  })
-  @MaxLength(100, {
-    message: "El nombre de usuario no debe exceder los 100 caracteres",
-  })
-  @IsEmail(
-    {},
-    { message: "El nombre de usuario debe ser un correo electrónico válido" },
-  )
-  @IsNotEmpty({ message: "El nombre de usuario es obligatorio" })
   username: string;
 
   @Column({ length: 100, nullable: false })
-  @MinLength(6, { message: "La contraseña debe tener al menos 6 caracteres" })
-  @MaxLength(100, {
-    message: "La contraseña no debe exceder los 100 caracteres",
-  })
-  @IsNotEmpty({ message: "La contraseña es obligatoria" })
   password: string;
 
   @Column({ length: 50, nullable: false })
-  @IsNotEmpty({ message: "El rol es obligatorio" })
   role: string;
+
+  hashPassword(): void {
+    // Aquí puedes implementar la lógica para hashear la contraseña
+    // Por ejemplo, usando bcrypt:
+    // this.password = bcrypt.hashSync(this.password, saltRounds);
+
+    // saltRounds es el número de rondas de salting que deseas aplicar
+    const saltRounds = bcrypt.genSaltSync(10);
+
+    // Hashear la contraseña
+    this.password = bcrypt.hashSync(this.password, saltRounds);
+  }
+
+  // Método para verificar la contraseña
+  checkPassword(unhashedPassword: string): boolean {
+    // Aquí puedes implementar la lógica para verificar la contraseña
+    // Por ejemplo, usando bcrypt:
+    return bcrypt.compareSync(unhashedPassword, this.password);
+  }
 }
