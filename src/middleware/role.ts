@@ -23,6 +23,7 @@ export const checkRole = (rolesPermitidos: string[]) => {
 
     //verificar si el rol del usuario está en la lista de roles permitidos
     if (!rolesPermitidos.includes(user.role)) {
+      console.log("aqio");
       return res.status(403).json({ message: "Not authorized" });
     }
 

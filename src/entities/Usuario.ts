@@ -1,5 +1,6 @@
 import { Column, Entity, PrimaryColumn, PrimaryGeneratedColumn } from "typeorm";
 import * as bcrypt from "bcryptjs";
+import { UserRole } from "../enums/enums";
 
 @Entity({ name: "tbUsuarios" })
 export class Usuario {
@@ -12,8 +13,13 @@ export class Usuario {
   @Column({ length: 100, nullable: false })
   password: string;
 
-  @Column({ length: 50, nullable: false })
-  role: string;
+  @Column({
+    type: "enum",
+    enum: UserRole,
+    nullable: false,
+    default: UserRole.USER,
+  })
+  role: UserRole;
 
   hashPassword(): void {
     // Aquí puedes implementar la lógica para hashear la contraseña

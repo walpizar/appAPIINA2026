@@ -5,13 +5,18 @@ import { createUpdateCategoriaDto } from "../dtos/CategoriaDto";
 import { IdParamDto } from "../dtos/IdParamDto";
 import { checkJWT } from "../middleware/jwt";
 import { checkRole } from "../middleware/role";
+import { UserRole } from "../enums/enums";
 
 const ROUTES = Router();
-
+debugger;
 ROUTES.get("/", CategoriaController.getAllCategorias);
 ROUTES.get(
   "/:id",
-  [checkJWT, checkRole(["users"]), validateRequest({ params: IdParamDto })], //validacciones de middleware
+  [
+    checkJWT,
+    checkRole([UserRole.ADMIN]),
+    validateRequest({ params: IdParamDto }),
+  ], //validacciones de middleware
   CategoriaController.getCategoriaById,
 );
 ROUTES.post(

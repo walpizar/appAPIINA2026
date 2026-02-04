@@ -1,4 +1,11 @@
-import { IsEmail, IsNotEmpty, MaxLength, MinLength } from "class-validator";
+import {
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  MaxLength,
+  MinLength,
+} from "class-validator";
+import { UserRole } from "../enums/enums";
 
 //DTO para la respuesta de usuario
 export class UsuarioResponseDto {
@@ -29,6 +36,6 @@ export class createUpateUsuarioDto {
   @IsNotEmpty({ message: "La contraseña es obligatoria" })
   password: string;
 
-  @IsNotEmpty({ message: "El rol es obligatorio" })
-  role: string;
+  @IsEnum(UserRole, { message: "El rol debe ser un valor válido" })
+  role: UserRole;
 }
