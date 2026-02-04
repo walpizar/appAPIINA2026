@@ -3,22 +3,23 @@ import CategoriaController from "../controllers/CategoriasController";
 import { validateRequest } from "../middleware/validateRequest";
 import { createUpdateCategoriaDto } from "../dtos/CategoriaDto";
 import { IdParamDto } from "../dtos/IdParamDto";
+import { checkJWT } from "../middleware/jwt";
+import { checkRole } from "../middleware/role";
 
 const ROUTES = Router();
 
 ROUTES.get("/", CategoriaController.getAllCategorias);
 ROUTES.get(
   "/:id",
-  //checkJWT,
-  //cjeckRole(["ADMIN", "USER"]),
-  validateRequest({ params: IdParamDto }),
+  [checkJWT, checkRole(["users"]), validateRequest({ params: IdParamDto })], //validacciones de middleware
   CategoriaController.getCategoriaById,
 );
 ROUTES.post(
   "/",
-  validateRequest({ body: createUpdateCategoriaDto }),
+  [checkJWT, validateRequest({ body: createUpdateCategoriaDto })], //validacciones de middleware
   CategoriaController.createCategorias,
 );
+
 ROUTES.patch(
   "/:id",
   validateRequest({ params: IdParamDto, body: createUpdateCategoriaDto }),
